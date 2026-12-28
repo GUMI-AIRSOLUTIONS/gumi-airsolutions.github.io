@@ -66,7 +66,7 @@
 <figure class="gallery-card"><img src="aircon-install-06.webp" alt="삼성 벽걸이형 에어컨 설치 시공 사진"><figcaption><b>삼성 벽걸이형 에어컨 설치</b><span>실제 시공 사례</span></figcaption></figure>
 <figure class="gallery-card"><img src="aircon-install-07.webp" alt="LG 벽걸이형 에어컨 설치 시공 사진"><figcaption><b>LG 벽걸이형 에어컨 설치</b><span>실제 시공 사례</span></figcaption></figure>
 </div><div class="gallery-hint">벽걸이형·스탠드형 에어컨 설치 현장을 사진으로 소개합니다.</div></div></section>
-    <section class="section consult" id="consult"><div class="wrap"><div class="section-head"><div class="kicker">PREPARE YOUR INQUIRY</div><h2>상담내용 미리 정리하기</h2><p>원하시는 서비스와 에어컨 종류를 선택하면 상담 내용이 자동으로 작성됩니다.</p></div><div class="consult-card"><p class="consult-intro">아래 배너를 선택한 뒤 지역과 희망 날짜, 추가 요청사항만 입력해 주세요.</p>
+    <section class="section consult" id="consult"><div class="wrap"><div class="section-head"><div class="kicker">PREPARE YOUR INQUIRY</div><h2>상담내용 미리 정리하기</h2><p>원하시는 서비스와 에어컨 종류를 선택하면 상담 내용이 자동으로 작성됩니다.</p></div><div class="consult-card"><p class="consult-intro">배너를 누를 때마다 상담 문장이 바로 추가됩니다. 지역과 희망 날짜, 추가 요청사항만 입력해 주세요.</p>
       <div class="choice-group"><h3>① 어떤 작업을 원하시나요?</h3><div class="choice-grid service-choices">
         <button type="button" class="choice-card" data-service="신규 설치" data-type=""><span>❄️</span><b>신규 설치</b><small>새 에어컨 설치</small></button>
         <button type="button" class="choice-card" data-service="이전 설치" data-type=""><span>🚚</span><b>이전 설치</b><small>철거 및 재설치</small></button>
@@ -95,42 +95,86 @@
   <div class="mobile-cta"><a href="#services">서비스 보기</a><a href="tel:01093218443">☎ 전화 상담</a></div>
 <script>
 (function(){
- const form=document.getElementById('consultForm');
- const result=document.getElementById('consultResult');
- const service=document.getElementById('c-service');
- const type=document.getElementById('c-type');
- const detail=document.getElementById('c-detail');
- let selectedService='';
- let selectedType='';
- function updateDetail(){
-   const parts=[];
-   if(selectedService) parts.push(selectedService+' 상담을 원합니다.');
-   if(selectedType) parts.push('에어컨 종류는 '+selectedType+'입니다.');
-   detail.value=parts.join(' ')+(parts.length?'
-추가 요청사항: ':'');
- }
- document.querySelectorAll('.service-choices .choice-card').forEach(btn=>btn.addEventListener('click',()=>{
-   document.querySelectorAll('.service-choices .choice-card').forEach(x=>x.classList.remove('selected'));
-   btn.classList.add('selected'); selectedService=btn.dataset.service; service.value=selectedService; updateDetail();
- }));
- document.querySelectorAll('.type-choices .choice-card').forEach(btn=>btn.addEventListener('click',()=>{
-   document.querySelectorAll('.type-choices .choice-card').forEach(x=>x.classList.remove('selected'));
-   btn.classList.add('selected'); selectedType=btn.dataset.type; type.value=selectedType; updateDetail();
- }));
- service.addEventListener('change',()=>{selectedService=service.value;updateDetail();});
- type.addEventListener('change',()=>{selectedType=type.value==='미정'?'':type.value;updateDetail();});
- function message(){
-  const get=id=>(document.getElementById(id).value||'미기재').trim();
-  return '[에어컨 상담 요청]
-상담 종류: '+get('c-service')+'
-에어컨 종류: '+get('c-type')+'
-지역: '+get('c-area')+'
-희망 날짜: '+get('c-date')+'
-연락처: '+get('c-phone')+'
-상담 내용: '+get('c-detail');
- }
- form.addEventListener('submit',function(e){e.preventDefault(); if(!form.reportValidity()) return; const body=encodeURIComponent(message()); result.style.display='block'; result.textContent='문자 앱을 열 준비가 되었습니다. 문자 앱에서 받는 번호와 내용을 확인한 뒤 전송해 주세요.'; window.location.href='sms:01093218443?body='+body; });
- document.getElementById('copyConsult').addEventListener('click',async function(){if(!form.reportValidity()) return; const text=message(); try{await navigator.clipboard.writeText(text);result.style.display='block';result.textContent='상담 내용이 복사되었습니다. 전화 또는 문자로 전달해 주세요.';}catch(err){result.style.display='block';result.textContent=text;}});
+  const form = document.getElementById('consultForm');
+  const result = document.getElementById('consultResult');
+  const service = document.getElementById('c-service');
+  const type = document.getElementById('c-type');
+  const detail = document.getElementById('c-detail');
+
+  // 선택할 때마다 문장을 즉시 추가하고, 고객이 직접 쓴 내용은 지우지 않습니다.
+  function appendSentence(sentence) {
+    const current = detail.value.trim();
+    const existing = current ? current.split(/\n+/).map(line => line.trim()) : [];
+    if (existing.includes(sentence)) return;
+    detail.value = current ? current + '\n' + sentence : sentence;
+    detail.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  document.querySelectorAll('.service-choices .choice-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.service-choices .choice-card').forEach(x => {
+        x.classList.remove('selected');
+        x.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-pressed', 'true');
+      service.value = btn.dataset.service;
+      appendSentence('희망 작업은 ' + btn.dataset.service + '입니다.');
+    });
+  });
+
+  document.querySelectorAll('.type-choices .choice-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.type-choices .choice-card').forEach(x => {
+        x.classList.remove('selected');
+        x.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-pressed', 'true');
+      type.value = btn.dataset.type;
+      appendSentence('에어컨 종류는 ' + btn.dataset.type + '입니다.');
+    });
+  });
+
+  service.addEventListener('change', () => {
+    if (service.value) appendSentence('희망 작업은 ' + service.value + '입니다.');
+  });
+  type.addEventListener('change', () => {
+    if (type.value && type.value !== '미정') appendSentence('에어컨 종류는 ' + type.value + '입니다.');
+  });
+
+  function message() {
+    const get = id => (document.getElementById(id).value || '미기재').trim();
+    return `[에어컨 상담 요청]
+상담 종류: ${get('c-service')}
+에어컨 종류: ${get('c-type')}
+지역: ${get('c-area')}
+희망 날짜: ${get('c-date')}
+연락처: ${get('c-phone')}
+상담 내용: ${get('c-detail')}`;
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const body = encodeURIComponent(message());
+    result.style.display = 'block';
+    result.textContent = '문자 앱을 열 준비가 되었습니다. 문자 앱에서 받는 번호와 내용을 확인한 뒤 전송해 주세요.';
+    window.location.href = 'sms:01093218443?body=' + body;
+  });
+
+  document.getElementById('copyConsult').addEventListener('click', async function() {
+    if (!form.reportValidity()) return;
+    const text = message();
+    try {
+      await navigator.clipboard.writeText(text);
+      result.style.display = 'block';
+      result.textContent = '상담 내용이 복사되었습니다. 전화 또는 문자로 전달해 주세요.';
+    } catch (err) {
+      result.style.display = 'block';
+      result.textContent = text;
+    }
+  });
 })();
 </script>
 </body>
